@@ -58,5 +58,17 @@ class GeneticAlgorithm(Generic[C]):
             if random() < self._mutation_chance:
                 individual.mutate()
 
+    def run(self) -> C:
+        best: C = max(self._population, key=self._fitness_key)
+        for generation in range(self._max_generations):
+            if best.fitness() >= self._threshold:
+                return best
+            print(f"Generation {generation} Best {best.fitness()} Avg " +
+                  f"{mean(map(self._fitness_key, self._population))}")
+            self._reproduce_and_replace()
+            self._mutate()
+            highest: C = max(self._population, key=self._fitness_key)
+            if highest.fitness() > best.fitness():
+                best = highest
 
-
+        return best
