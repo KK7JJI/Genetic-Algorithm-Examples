@@ -16,7 +16,7 @@ class Chromosome(ABC):
         ...
 
     @abstractmethod
-    def crossover(self: T, other: T) -> Tuple[T]:
+    def crossover(self: T, other: T) -> Tuple[T, T]:
         ...
 
     @abstractmethod
