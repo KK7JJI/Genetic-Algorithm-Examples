@@ -1,8 +1,9 @@
-from typing import Tuple, List, Type, cast
+from typing import Tuple, List, cast
 from chromosome import Chromosome, T
 from genetic_algorithm import GeneticAlgorithm
 from random import shuffle, sample
 from copy import deepcopy
+
 
 class SendMoreMoney2(Chromosome):
     def __init__(self, letters: List[str]) -> None:
@@ -23,11 +24,12 @@ class SendMoreMoney2(Chromosome):
         money: int = m*10000+o*1000+n+100+e*10+y
 
         difference: int = abs(money - (send+more))
-        return 1.0 / (float(difference)+1.0)
+        result: float = 1.0 / (float(difference)+1.0)
+        return result
 
     @classmethod
     def random_instance(cls) -> "SendMoreMoney2":
-        letters = ["S","E","N","D","M","O","R","Y"," "," "]
+        letters = ["S", "E", "N", "D", "M", "O", "R", "Y", " ", " "]
         shuffle(letters)
         return SendMoreMoney2(letters)
 
@@ -66,6 +68,7 @@ class SendMoreMoney2(Chromosome):
         difference: int = abs(money - (send+more))
         return f"{send} + {more} = {money} Difference: {difference}"
 
+
 if __name__ == "__main__":
     initial_population: List["SendMoreMoney2"] = \
         [SendMoreMoney2.random_instance() for _ in range(1000)]
@@ -73,7 +76,7 @@ if __name__ == "__main__":
     ga: GeneticAlgorithm[SendMoreMoney2] = GeneticAlgorithm(
         initial_population=initial_population,
         threshold=1.0,
-        max_generations=1000,
+        max_generations=100,
         mutation_chance=0.2,
         crossover_chance=0.7,
         selection_type=GeneticAlgorithm.SelectionType.ROULETTE)

@@ -50,10 +50,11 @@ class GeneticAlgorithm(Generic[C]):
                 )
             else:
                 parents = self._pick_tournament(len(self._population) // 2)
-                if random() < self._crossover_chance:
-                    new_population.extend(parents[0].crossover(parents[1]))
-                else:
-                    new_population.extend(parents)
+
+            if random() < self._crossover_chance:
+                new_population.extend(parents[0].crossover(parents[1]))
+            else:
+                new_population.extend(parents)
 
         if len(new_population) > len(self._population):
             new_population.pop()
