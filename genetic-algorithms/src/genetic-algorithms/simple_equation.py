@@ -18,12 +18,12 @@ class SimpleEquation(Chromosome):
         return SimpleEquation(randrange(100), randrange(100))
 
     def crossover(self: T, other: T) -> Tuple[T, T]:
-        s_self = cast("SimpleEquation", self)
-        s_other = cast("SimpleEquation", other)
-        child1: SimpleEquation = deepcopy(s_self)
-        child2: SimpleEquation = deepcopy(s_other)
-        child1.y = s_other.y
-        child2.y = s_self.y
+        self_s = cast("SimpleEquation", self)
+        other_s = cast("SimpleEquation", other)
+        child1: "SimpleEquation" = deepcopy(self_s)
+        child2: "SimpleEquation" = deepcopy(other_s)
+        child1.y = other_s.y
+        child2.y = self_s.y
         return cast("T", child1), cast("T", child2)
 
     def mutate(self) -> None:

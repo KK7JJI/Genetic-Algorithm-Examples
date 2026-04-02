@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import TypeVar, Generic, List, Tuple, Callable
 from enum import Enum
-from random import choices, random
+from random import choices, random, sample
 from heapq import nlargest
 from statistics import mean
 from chromosome import Chromosome
@@ -13,6 +13,7 @@ class GeneticAlgorithm(Generic[C]):
     class SelectionType(Enum):
         ROULETTE = 1
         TOURNAMENT = 2
+        ADV_TOURNAMENT = 3
 
     def __init__(
         self,
@@ -41,15 +42,41 @@ class GeneticAlgorithm(Generic[C]):
         a, b = tuple(nlargest(2, participants, key=self._fitness_key))
         return a, b
 
+    def _pick_tournament_adv(self, num_participants: int) -> Tuple[C, C]:
+        participants: List[C] = choices(self._population, k=num_participants)
+        participants.sort(key=self._fitness_key)
+        a, b = self._select(participants: List[C]) -> Tuple[C, C]
+        return a, b
+
+    def _select(self, population: List[C]) -> Tuple[C, C]:
+        a = self._pick_one(population)
+        population.remove(a)
+        b = self._pick_one(population)
+        return a, b
+
+    def _pick_one(self, population: List[C]):
+            return choices(population,
+                           weights=self._weights(len(population)))[0]
+
+    def _weights(self, n: int) -> List[float]:
+        weights: List[float] = [1/x**2 for x in range(len(self._population))]
+        norm_factor: float = 1.0/sum(weights)
+        weights = [norm_factor*x for x in weights]
+
+        return weights
+
     def _reproduce_and_replace(self) -> None:
         new_population: List[C] = []
         while len(new_population) < len(self._population):
-            if self._selection_type == GeneticAlgorithm.SelectionType.ROULETTE:
-                parents: Tuple[C, C] = self._pick_roulette(
-                    [x.fitness() for x in self._population]
-                )
-            else:
-                parents = self._pick_tournament(len(self._population) // 2)
+            match self._selection_type:
+                case GeneticAlgorithm.SelectionType.ROULETTE:
+                    parents: Tuple[C, C] = self._pick_roulette(
+                        [x.fitness() for x in self._population]
+                    )
+                case GeneticAlgorithm.SelectionType.TOURNAMENT:
+                    parents = self._pick_tournament(len(self._population) // 2)
+                case GeneticAlgorithm.SelectionType.ADV_TOURNAMENT:
+                    parents = self._pick_tournament_adv(len(self._population) // 2)
 
             if random() < self._crossover_chance:
                 new_population.extend(parents[0].crossover(parents[1]))
