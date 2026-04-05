@@ -1,6 +1,6 @@
 from typing import Tuple, List, cast
-from chromosome import Chromosome, T
-from genetic_algorithm import GeneticAlgorithm
+from .chromosome import Chromosome, T
+from .genetic_algorithm import GeneticAlgorithm
 from random import shuffle, sample
 from copy import deepcopy
 

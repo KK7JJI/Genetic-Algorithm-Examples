@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import Tuple, List, Any, cast
-from chromosome import Chromosome, T
-from genetic_algorithm import GeneticAlgorithm
+from .chromosome import Chromosome, T
+from .genetic_algorithm import GeneticAlgorithm
 from random import sample, shuffle
 from copy import deepcopy
 from zlib import compress
@@ -59,9 +59,9 @@ if __name__ == "__main__":
     ga: GeneticAlgorithm[ListCompression] = GeneticAlgorithm(
         initial_population=initial_population,
         threshold=1.0,
-        max_generations=1000,
+        max_generations=10,
         mutation_chance=0.2,
         crossover_chance=0.7,
-        selection_type=GeneticAlgorithm.SelectionType.TOURNAMENT)
+        selection_type=GeneticAlgorithm.SelectionType.ADV_TOURNAMENT)
     result: ListCompression = ga.run()
     print(result)

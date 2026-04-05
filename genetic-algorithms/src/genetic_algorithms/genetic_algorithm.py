@@ -1,10 +1,10 @@
 from __future__ import annotations
-from typing import TypeVar, Generic, List, Tuple, Callable
+from typing import TypeVar, Generic, List, Tuple, Callable, Any
 from enum import Enum
-from random import choices, random, sample
+from random import choices, random
 from heapq import nlargest
 from statistics import mean
-from chromosome import Chromosome
+from .chromosome import Chromosome
 
 C = TypeVar("C", bound=Chromosome)
 
@@ -23,6 +23,7 @@ class GeneticAlgorithm(Generic[C]):
         max_generations: int = 100,
         mutation_chance: float = 0.01,
         crossover_chance: float = 0.7,
+        fitness_key: Any = None
     ) -> None:
         self._population: List[C] = initial_population
         self._threshold: float = threshold
@@ -30,23 +31,28 @@ class GeneticAlgorithm(Generic[C]):
         self._mutation_chance: float = mutation_chance
         self._crossover_chance: float = crossover_chance
         self._selection_type: GeneticAlgorithm.SelectionType = selection_type
-        self._fitness_key: Callable[..., float] = type(
-            self._population[0]).fitness
+        self._fitness_key: Callable[..., float] = \
+            fitness_key or type(self._population[0]).fitness
 
     def _pick_roulette(self, wheel: List[float]) -> Tuple[C, C]:
         a, b = tuple(choices(self._population, weights=wheel, k=2))
         return a, b
 
     def _pick_tournament(self, num_participants: int) -> Tuple[C, C]:
-        participants: List[C] = choices(self._population, k=num_participants)
+        participants: List[C] = \
+            self._get_participants(self._population, num_participants)
         a, b = tuple(nlargest(2, participants, key=self._fitness_key))
         return a, b
 
     def _pick_tournament_adv(self, num_participants: int) -> Tuple[C, C]:
-        participants: List[C] = choices(self._population, k=num_participants)
-        participants.sort(key=self._fitness_key)
-        a, b = self._select(participants: List[C]) -> Tuple[C, C]
+        participants: List[C] = \
+            self._get_participants(self._population, num_participants)
+        a, b = self._select(participants)
         return a, b
+
+    def _get_participants(self, population: List[C],
+                          num_participants: int) -> List[C]:
+        return choices(population, k=num_participants)
 
     def _select(self, population: List[C]) -> Tuple[C, C]:
         a = self._pick_one(population)
@@ -55,11 +61,14 @@ class GeneticAlgorithm(Generic[C]):
         return a, b
 
     def _pick_one(self, population: List[C]):
-            return choices(population,
-                           weights=self._weights(len(population)))[0]
+        weights = self._weights_pick_one(population)
+        return choices(population,
+                       weights=weights,
+                       k=1)[0]
 
-    def _weights(self, n: int) -> List[float]:
-        weights: List[float] = [1/x**2 for x in range(len(self._population))]
+    def _weights_pick_one(self, population: List[C]) -> List[float]:
+        weights: List[float] = \
+            [1/x**2 for x in range(1, len(population)+1)]
         norm_factor: float = 1.0/sum(weights)
         weights = [norm_factor*x for x in weights]
 
@@ -76,7 +85,8 @@ class GeneticAlgorithm(Generic[C]):
                 case GeneticAlgorithm.SelectionType.TOURNAMENT:
                     parents = self._pick_tournament(len(self._population) // 2)
                 case GeneticAlgorithm.SelectionType.ADV_TOURNAMENT:
-                    parents = self._pick_tournament_adv(len(self._population) // 2)
+                    parents = \
+                        self._pick_tournament_adv(len(self._population) // 2)
 
             if random() < self._crossover_chance:
                 new_population.extend(parents[0].crossover(parents[1]))
