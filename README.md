@@ -10,3 +10,7 @@ pip3 freeze >> requirements.txt
 python -m pip freeze
 python -m pip list
 python -m pip index <packagename>
+
+run as package:
+
+python3 -m genetic-algorithms.simple_equation

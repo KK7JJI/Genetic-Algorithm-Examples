@@ -16,13 +16,6 @@ class MapColoringConstraint(Constraint[str, str]):
         return assignment[self.place1] != assignment[self.place2]
 
 
-class Australia(CSP):
-
-    def __str__(self):
-        for place in self.assignment.keys():
-            print(f"Location: {place}, Color: {self.assignment[place]}")
-
-
 if __name__ == "__main__":
     variables: list[str] = [
         "Western Australia",
@@ -64,12 +57,12 @@ if __name__ == "__main__":
 
     if __name__ == "__main__":
         initial_population: List[CSP] = \
-            [CSP.random_instance() for _ in range(1000)]
+            [CSP.random_instance() for _ in range(10)]
 
     ga: GeneticAlgorithm[CSP] = GeneticAlgorithm(
         initial_population=initial_population,
         threshold=1.0,
-        max_generations=100,
+        max_generations=1000,
         mutation_chance=0.2,
         crossover_chance=0.7,
         selection_type=GeneticAlgorithm.SelectionType.TOURNAMENT)

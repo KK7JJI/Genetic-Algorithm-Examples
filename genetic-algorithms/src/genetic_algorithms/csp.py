@@ -67,23 +67,29 @@ class CSP(Chromosome):
                 raise KeyError(f"variable:{var} was not found in "
                                "domain dictionary.")
 
-    def crossover(self: CSP, other: CSP, cls) -> Tuple[CSP, CSP]:
+    def crossover(self: CSP, other: CSP) -> Tuple[CSP, CSP]:
+        if self.all_variables is None or self.all_domains is None:
+            raise ValueError("CSP not configured")
+
         cnt = len(self.assignment) // 2
         vars = [" "]
         var = " "
         for i in range(0, cnt):
             while var in vars:
-                var = cls.all_variables[choice(cls.indicies)]
+                var = self.all_variables[choice(self.indicies)]
             vars.append(var)
             temp = self.assignment[var]
             self.assignment[var] = other.assignment[var]
             other.assignment[var] = temp
         return self, other
 
-    def mutate(self, cls) -> None:
-        var = cls.all_variables[choice(cls.indicies)]
+    def mutate(self) -> None:
+        if self.all_variables is None or self.all_domains is None:
+            raise ValueError("CSP not configured")
+
+        var = self.all_variables[choice(self.indicies)]
         self.assignment[var] = \
-            choices(cls.all_domains[var])
+            choice(self.all_domains[var])
 
     def __str__(self):
         msg = []
