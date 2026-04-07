@@ -1,7 +1,9 @@
+# This doesn't get to a solution in a reasonable time.
+
 from .genetic_algorithm import GeneticAlgorithm
 from .csp import CSP, Constraint
 from typing import List, Dict, Tuple, Any, Callable
-from itertools import permutations
+from itertools import permutations, product
 
 
 class SudokuConstraints(Constraint[int, int]):
@@ -92,7 +94,8 @@ class SudokuConstraints(Constraint[int, int]):
             grid_pairs = pairs(left, right)
             result[i] = []
             for grid_pair in grid_pairs:
-                result[i].append(assignment[int(grid_pair[0])][int(grid_pair[1])])
+                result[i].append(
+                    assignment[int(grid_pair[0])][int(grid_pair[1])])
 
             i += 1
 
@@ -102,7 +105,6 @@ class SudokuConstraints(Constraint[int, int]):
 if __name__ == "__main__":
 
     variables = list(range(9))
-    perms = list(permutations(list(range(10))))
 
     puzzle = [
      "..5.32...",
@@ -116,20 +118,64 @@ if __name__ == "__main__":
      "..3..6..."
     ]
 
-    my_domains = {}
+    # decode puzzle hints
+    i = 0
     j = 0
+    hints = {}
     for row in puzzle:
-        perms = list(permutations(list(range(10))))
-        i = 0
+        j = 0
         for col in row:
-            if col == ".":
+            if col == '.':
                 pass
             else:
-                perms = [perm for perm in perms if perm[i] == int(col)]
+                hints[(i, j)] = col
 
-            i += 1
-        my_domains[j] = perms
-        j += 1
+            j += 1
+        i += 1
+
+    my_domains = {}
+    i = 0
+    for row in puzzle:
+        my_domains[i] = list(permutations(list(range(1, 10))))
+        i += 1
+
+    # narrow domain by rows and columns
+    for hint in hints.keys():
+        perms = my_domains[hint[0]]
+        filter_perms = []
+        perms = [perm for perm in perms if perm[hint[1]] == int(hints[hint])]
+        my_domains[hint[0]] = perms
+
+        for i in range(9):
+            if i == hint[0]:
+                pass
+            else:
+                perms = my_domains[i]
+                perms = [perm for perm in perms
+                         if perm[hint[1]] != int(hints[hint])]
+                my_domains[i] = perms
+
+    grids = []
+    for i in range(3):
+        for j in range(3):
+            rows = tuple(range(i*3, i*3+3))
+            cols = tuple(range(j*3, j*3+3))
+            grids.append(list(product(rows, cols)))
+
+    for hint in hints.keys():
+        for grid in grids:
+            if hint in grid:
+                for coord in grid:
+                    if coord[0] == hint[0] and coord[1] == hint[1]:
+                        pass
+                    else:
+                        perms = my_domains[coord[0]]
+                        perms = [perm for perm in perms
+                                 if perm[coord[1]] != int(hints[hint])]
+                        my_domains[coord[0]] = perms
+
+    for key in my_domains.keys():
+        print(f"key: {key}, perms = {len(my_domains[key])}")
 
     # variables are [0-9], one for each row.
     # domains are lists of possible permuations for each row which
@@ -141,14 +187,14 @@ if __name__ == "__main__":
     csp = CSP(assignment)
 
     initial_population: List[CSP] = \
-        [CSP.random_instance() for _ in range(1000)]
+        [CSP.random_instance() for _ in range(10)]
 
     ga: GeneticAlgorithm[CSP] = GeneticAlgorithm(
         initial_population=initial_population,
         threshold=1.0,
         max_generations=100,
-        mutation_chance=0.2,
-        crossover_chance=0.7,
+        mutation_chance=0.9,
+        crossover_chance=0.1,
         selection_type=GeneticAlgorithm.SelectionType.TOURNAMENT)
     result: CSP = ga.run()
     print(result)
