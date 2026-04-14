@@ -12,7 +12,7 @@ class Constraint(Generic[VAR, DOM]):
 
     # assignment is a dictionary key = variable
     # value = well a value from a domain of values.
-    def satisfied(self, assignment: dict[Any, List[Any]]):
+    def satisfied(self, assignment: dict[Any, List[Any]]) -> Tuple[int, int]:
         ...
 
 
@@ -30,13 +30,13 @@ class CSP(Chromosome):
         if not self.all_constraints:
             raise ValueError("Missing constraints.")
 
-        total = float(len(self.all_constraints))
-        cnt = 0
+        total_passed = 0
+        total_constraints = 0
         for constraint in self.all_constraints:
-            if constraint.satisfied(self.assignment):
-                cnt += 1
-
-        return float(cnt) / total
+            passed, total = constraint.satisfied(self.assignment)
+            total_passed += passed
+            total_constraints += total
+        return float(total_passed) / float(total_constraints)
 
     @classmethod
     def add_constraint(cls, constraint: Constraint[Any, Any]):

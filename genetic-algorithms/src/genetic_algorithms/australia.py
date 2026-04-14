@@ -1,7 +1,7 @@
 # Australia map coloring
 from .genetic_algorithm import GeneticAlgorithm
 from .csp import CSP, Constraint
-from typing import List
+from typing import List, Tuple
 
 
 class MapColoringConstraint(Constraint[str, str]):
@@ -10,10 +10,11 @@ class MapColoringConstraint(Constraint[str, str]):
         self.place1 = place1
         self.place2 = place2
 
-    def satisfied(self, assignment: dict[str, str] = {}) -> bool:
-        if self.place1 not in assignment or self.place2 not in assignment:
-            return True
-        return assignment[self.place1] != assignment[self.place2]
+    def satisfied(self, assignment: dict[str, str] = {}) -> Tuple[int, int]:
+        if assignment[self.place1] != assignment[self.place2]:
+            return (1, 1)
+        else:
+            return (0, 1)
 
 
 if __name__ == "__main__":

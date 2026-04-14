@@ -1,5 +1,3 @@
-
-from typing import List
 from genetic_algorithms.genetic_algorithm import GeneticAlgorithm
 from genetic_algorithms.test_chromosome import TestChromosome
 from random import random
@@ -10,7 +8,7 @@ from itertools import combinations
 @pytest.fixture
 def ga():
 
-    initial_population: List["TestChromosome"] = [
+    initial_population = [
         TestChromosome.random_instance() for _ in range(10)
     ]
 

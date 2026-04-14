@@ -1,11 +1,15 @@
+# The genetic algorithm won't solve this in a reasonable
+# amount of time.  I think you would do as well to setup
+# a random puzzle generator and test each to see if it
+# matches the problem constraints.
 
 from .genetic_algorithm import GeneticAlgorithm
 from .csp import CSP, Constraint
-from typing import List
+from typing import List, Dict, Tuple
 
 
 class Location:
-    def __init__(self, location: tuple[int, int]) -> None:
+    def __init__(self, location: Tuple[int, int]) -> None:
         self.row: int = location[0]
         self.column: int = location[1]
         self.location_ID: int = hash((self.row, self.column))
@@ -24,11 +28,11 @@ class Location:
 
 
 class SudokuConstraints(Constraint[int, int]):
-    def __init__(self, variables: list[int]) -> None:
+    def __init__(self, variables: List[int]) -> None:
         self.variables = variables
         return
 
-    def satisfied(self, assignment: dict[int, int]) -> bool:
+    def satisfied(self, assignment: Dict[int, int]) -> bool:
         assign: set[int] = set()
         # possible_values = [1,2,3,4,5,6,7,8,9]
 
@@ -49,9 +53,9 @@ class SudokuConstraints(Constraint[int, int]):
         return True
 
 
-def pairs(left: tuple[str, ...] | str,
-          right: tuple[str, ...] | str) -> list[tuple[str, ...]]:
-    combos: list[tuple[str, ...]] = []
+def pairs(left: Tuple[str, ...] | str,
+          right: Tuple[str, ...] | str) -> List[Tuple[str, ...]]:
+    combos: List[Tuple[str, ...]] = []
     for x in list(left):
         for y in list(right):
             combos.append((x, y))
@@ -60,14 +64,14 @@ def pairs(left: tuple[str, ...] | str,
 
 
 def constraint_grids() -> None:
-    grid_squares: list[tuple[str, ...]]
+    grid_squares: List[Tuple[str, ...]]
     grid_squares = pairs(("012", "345", "678"), ("012", "345", "678"))
     '9 - 3x3 blocks.'
     i = 0
     for grid in grid_squares:
-        variables: list[int] = []
+        variables: List[int] = []
         left, right = grid
-        grid_pairs: list[tuple[str, ...]]
+        grid_pairs: List[Tuple[str, ...]]
         grid_pairs = pairs(left, right)
         for grid_pair in grid_pairs:
             loc = Location((int(grid_pair[0]), int(grid_pair[1])))
@@ -80,7 +84,7 @@ def constraint_grids() -> None:
 def constraint_rows():
     '9 - rows.'
     for row in range(9):
-        variables: list[int] = []
+        variables: List[int] = []
         for col in range(9):
             loc = Location((row, col))
             variables.append(hash(loc))
@@ -91,7 +95,7 @@ def constraint_rows():
 def constraint_cols():
     '9 - rows.'
     for col in range(9):
-        variables: list[int] = []
+        variables: List[int] = []
         for row in range(9):
             loc = Location((row, col))
             variables.append(hash(loc))
@@ -99,10 +103,10 @@ def constraint_cols():
         CSP.add_constraint(SudokuConstraints(variables))
 
 
-def domains(locations: list[int],
-            fixed_values: dict[int, int]) -> dict[int, list[int]]:
+def domains(locations: List[int],
+            fixed_values: Dict[int, int]) -> Dict[int, List[int]]:
 
-    possible_values: dict[int, list[int]] = {}
+    possible_values: Dict[int, List[int]] = {}
     for location in locations:
         possible_values[location] = [x for x in range(1, 10)]
 
@@ -112,10 +116,10 @@ def domains(locations: list[int],
     return possible_values
 
 
-def print_solution(solution: dict[int, int]):
-    grid: list[list[str]] = []
+def print_solution(solution: Dict[int, int]):
+    grid: List[List[str]] = []
     for row in range(9):
-        grid_row: list[str] = []
+        grid_row: List[str] = []
         for col in range(9):
             grid_row.append(str(solution[hash((row, col))]))
         grid.append(grid_row)
@@ -126,7 +130,7 @@ def print_solution(solution: dict[int, int]):
 
 if __name__ == "__main__":
 
-    locations: list[int] = []
+    locations: List[int] = []
     for row in range(0, 9):
         for col in range(0, 9):
             locations.append(hash((row, col)))
@@ -143,7 +147,7 @@ if __name__ == "__main__":
      "..3..6..."
     ]
 
-    fixed_values: dict[int, int] = {}
+    fixed_values: Dict[int, int] = {}
     i = 0
     for row in puzzle:
         j = 0
